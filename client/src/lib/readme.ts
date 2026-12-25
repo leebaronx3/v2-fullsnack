@@ -1,4 +1,5 @@
 import type { Project } from '@shared/api';
+import { api } from './api';
 import { plural } from './format';
 
 const slug = (name: string) =>
@@ -27,13 +28,23 @@ export function projectReadme(project: Project, link: string): string {
     .concat('\n');
 }
 
+function download(url: string, name: string): void {
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.click();
+}
+
+/** Only for the demo, where the file is in this browser. Otherwise the server sends it. */
+export async function downloadDemoAssets(project: Project): Promise<void> {
+  const { url, name } = await api<{ url: string; name: string }>(`/projects/${project.id}/assets`);
+  download(url, name);
+}
+
 export function downloadReadme(project: Project): void {
   const url = URL.createObjectURL(
     new Blob([projectReadme(project, window.location.href)], { type: 'text/markdown' }),
   );
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `${slug(project.name)}-README.md`;
-  a.click();
+  download(url, `${slug(project.name)}-README.md`);
   URL.revokeObjectURL(url);
 }

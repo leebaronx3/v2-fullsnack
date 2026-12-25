@@ -13,7 +13,11 @@ export class ApiError extends Error {
   }
 }
 
-export const fileUrl = (src: string) => `${BASE}/public/${src}`;
+/** The live demo has no server: an API that runs in the browser answers instead. */
+export const DEMO = import.meta.env.VITE_DEMO === 'true';
+
+// In the demo, a picture is kept as a complete address of its own.
+export const fileUrl = (src: string) => (src.startsWith('data:') ? src : `${BASE}/public/${src}`);
 export const assetsUrl = (projectId: number) => `${BASE}/api/projects/${projectId}/assets`;
 
 interface Options {
@@ -27,6 +31,11 @@ export async function api<T = null>(
   path: string,
   { method = 'GET', body, signal }: Options = {},
 ): Promise<T> {
+  if (DEMO) {
+    const { handle } = await import('../demo/backend');
+    signal?.throwIfAborted();
+    return handle<T>(method, path, body);
+  }
   const isForm = body instanceof FormData;
   let res: Response;
   try {

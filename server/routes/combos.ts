@@ -1,13 +1,13 @@
 import { type Request, type Response, Router } from 'express';
-import { z } from 'zod';
 import type { Combo as ComboJson, Created } from '../../shared/api.ts';
+import { comboEditForm, comboForm } from '../../shared/forms.ts';
+import { MAX_COMBO_PROJECTS } from '../../shared/rules.ts';
 import { currentUser, HttpError, idParam } from '../lib/http.ts';
 import { cards, loaded, person, visibleIds, withPerson } from '../lib/serialize.ts';
-import { optionalText, parse, text } from '../lib/validate.ts';
+import { parse } from '../lib/validate.ts';
 import { Build, Combo, ComboItem, db, Project, type User } from '../models/index.ts';
 
 const router = Router();
-const MAX_PROJECTS = 12;
 const includes = () => [withPerson(), { model: ComboItem, as: 'items' }];
 
 /** Turns combos into JSON with one lookup for all their projects. */
@@ -48,12 +48,6 @@ async function findOwned(req: Request): Promise<Combo> {
     throw new HttpError(403, 'Only the person who made this combo can change it');
   return combo;
 }
-
-const comboForm = z.object({
-  name: text('Name', { min: 2, max: 40 }),
-  description: optionalText('Description', 300),
-});
-const comboEditForm = comboForm.extend({ projectIds: z.array(z.int()) });
 
 router.get('/', async (req, res: Response<ComboJson[]>) => {
   const combos = await Combo.findAll({
@@ -113,8 +107,8 @@ router.put('/:id/projects/:projectId', async (req, res) => {
   const project = await Project.findOne({ where: { id: idParam(req, 'projectId'), is_visible: 1 } });
   if (!project) throw new HttpError(404, 'This project does not exist, or was taken down');
   if (!items.some((i) => i.project_id === project.id)) {
-    if (items.length >= MAX_PROJECTS)
-      throw new HttpError(400, `A combo can have up to ${MAX_PROJECTS} projects`);
+    if (items.length >= MAX_COMBO_PROJECTS)
+      throw new HttpError(400, `A combo can have up to ${MAX_COMBO_PROJECTS} projects`);
     const position = Math.max(-1, ...items.map((i) => i.position)) + 1;
     await ComboItem.findOrCreate({
       where: { combo_id: combo.id, project_id: project.id },

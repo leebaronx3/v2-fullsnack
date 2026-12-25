@@ -1,12 +1,12 @@
 import { type Response, Router } from 'express';
-import { z } from 'zod';
 import type { Account, MyCombo, MyShelf, NotificationKind, Notifications } from '../../shared/api.ts';
+import { profileForm } from '../../shared/forms.ts';
+import { NOTIFICATION_TYPES } from '../../shared/rules.ts';
 import { requireUser } from '../lib/auth.ts';
 import { currentUser } from '../lib/http.ts';
-import { NOTIFICATION_TYPES } from '../lib/notify.ts';
 import { cards, countBy, iso, loaded, person, visibleIds, withPerson } from '../lib/serialize.ts';
 import { accept, filesIn, removeStored, storedPath } from '../lib/uploads.ts';
-import { invalid, optionalInteger, optionalText, optionalUrl, parse } from '../lib/validate.ts';
+import { invalid, parse } from '../lib/validate.ts';
 import {
   Build,
   BuildStep,
@@ -24,18 +24,6 @@ import { account } from './auth.ts';
 
 const router = Router();
 router.use(requireUser);
-
-const profileForm = z.object({
-  bio: optionalText('Bio', 300),
-  githubUrl: optionalUrl('GitHub link'),
-  birthdate: z
-    .union([z.literal(''), z.iso.date('Enter a full date')])
-    .optional()
-    .transform((value) => value || null)
-    .refine((value) => !value || Date.parse(value) < Date.now(), 'Enter a date in the past'),
-  genderId: optionalInteger('Gender'),
-  occupationId: optionalInteger('Occupation'),
-});
 
 router.put('/', ...accept({ profileImg: 1 }), async (req, res: Response<Account>) => {
   const user = currentUser(req);

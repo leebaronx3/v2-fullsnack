@@ -1,10 +1,10 @@
 import { type Request, type Response, Router } from 'express';
-import { z } from 'zod';
 import type { Comment as CommentJson, Thread as ThreadJson } from '../../shared/api.ts';
+import { commentForm, threadForm } from '../../shared/forms.ts';
 import { currentUser, HttpError, idParam } from '../lib/http.ts';
 import { notify } from '../lib/notify.ts';
 import { iso, loaded, person, withPerson } from '../lib/serialize.ts';
-import { optionalText, parse, text } from '../lib/validate.ts';
+import { parse } from '../lib/validate.ts';
 import { Comment, db, Project, Thread, type User } from '../models/index.ts';
 import { findVisible } from './projects.ts';
 
@@ -24,12 +24,6 @@ const threadJson = (t: Thread, author: User, comments: CommentJson[]): ThreadJso
   author: person(author),
   comments,
 });
-
-const threadForm = z.object({
-  topic: text('Topic', { min: 2, max: 75 }),
-  body: optionalText('Details', 1000),
-});
-const commentForm = z.object({ text: text('Reply', { max: 2000 }) });
 
 router.get('/projects/:id/threads', async (req, res: Response<ThreadJson[]>) => {
   const project = await findVisible(req);

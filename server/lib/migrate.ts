@@ -1,28 +1,12 @@
 import { type ModelAttributes, type ModelStatic, DataTypes as T } from 'sequelize';
+import { LOOKUPS, NOTIFICATION_TYPES } from '../../shared/rules.ts';
 import { Comment, DifficultyLevel, db, Gender, NotificationType, Occupation, Tech } from '../models/index.ts';
-import { NOTIFICATION_TYPES } from './notify.ts';
 
-const LOOKUPS: [ModelStatic<Gender | Occupation | DifficultyLevel | Tech>, string[]][] = [
-  [Gender, ['Female', 'Male', 'Other']],
-  [
-    Occupation,
-    [
-      'Student',
-      'Frontend Developer',
-      'Backend Developer',
-      'Full Stack Developer',
-      'Designer',
-      'QA Engineer',
-      'Other',
-    ],
-  ],
-  [DifficultyLevel, ['Easy', 'Medium', 'Hard']],
-  [
-    Tech,
-    'HTML,CSS,JavaScript,TypeScript,React,Vue,Angular,Node.js,Express,Python,Flask,C#,.NET,Java,MySQL,PostgreSQL,MongoDB,Redis,WebSockets,Docker'.split(
-      ',',
-    ),
-  ],
+const LOOKUP_TABLES: [ModelStatic<Gender | Occupation | DifficultyLevel | Tech>, string[]][] = [
+  [Gender, LOOKUPS.genders],
+  [Occupation, LOOKUPS.occupations],
+  [DifficultyLevel, LOOKUPS.levels],
+  [Tech, LOOKUPS.techs],
 ];
 
 /** Version 1 stored comments as draft-js JSON. Returns the plain text, or null if it isn't that format. */
@@ -70,7 +54,7 @@ export async function migrate(): Promise<void> {
     await qi.changeColumn('comments', 'text', { type: T.STRING(2000), allowNull: false });
   }
 
-  for (const [model, names] of LOOKUPS) {
+  for (const [model, names] of LOOKUP_TABLES) {
     if ((await model.count()) === 0) await model.bulkCreate(names.map((name) => ({ name })));
   }
   for (const [name, { id, text }] of Object.entries(NOTIFICATION_TYPES)) {

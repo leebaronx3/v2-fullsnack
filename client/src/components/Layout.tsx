@@ -1,7 +1,9 @@
 import { useRef } from 'react';
 import { Navigate, Outlet, ScrollRestoration, useLocation, useNavigation } from 'react-router';
+import { DEMO } from '../lib/api';
 import { useUser } from '../lib/session';
 import { useToast } from '../lib/toast';
+import DemoBar from './DemoBar';
 import { BottomNav, Header } from './Header';
 import QuickSearch from './QuickSearch';
 
@@ -15,6 +17,7 @@ export default function Layout() {
         Skip to content
       </a>
       {state === 'loading' && <div className="page-progress" />}
+      {DEMO && <DemoBar />}
       <Header onSearch={() => search.current?.showModal()} />
       <main id="main" tabIndex={-1}>
         <Outlet />

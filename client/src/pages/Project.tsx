@@ -11,10 +11,10 @@ import Menu from '../components/Menu';
 import Pack, { flavourStyle, Level, Shelf } from '../components/Pack';
 import { SafeBoundary } from '../components/SafeBoundary';
 import { Avatar, ConfirmButton, OutLink, Pending, RichText } from '../components/ui';
-import { api, assetsUrl, fileUrl } from '../lib/api';
+import { api, assetsUrl, DEMO, fileUrl } from '../lib/api';
 import { plural, timeAgo } from '../lib/format';
 import { queries, queryClient } from '../lib/queries';
-import { downloadReadme } from '../lib/readme';
+import { downloadDemoAssets, downloadReadme } from '../lib/readme';
 import { useAction, useUser } from '../lib/session';
 import { toast } from '../lib/toast';
 import { canDraw3D } from '../lib/webgl';
@@ -338,7 +338,15 @@ function ProjectPage({ id }: { id: string }) {
           <Facts project={project} builds={builds.data} />
           <div className="side-actions">
             {project.assetsName && (
-              <a className="button button-ghost" href={assetsUrl(project.id)}>
+              <a
+                className="button button-ghost"
+                href={assetsUrl(project.id)}
+                onClick={(e) => {
+                  if (!DEMO) return;
+                  e.preventDefault();
+                  downloadDemoAssets(project).catch((err: Error) => toast(err.message, 'error'));
+                }}
+              >
                 <Download size={18} aria-hidden="true" />
                 Download assets
               </a>

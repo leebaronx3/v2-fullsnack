@@ -1,12 +1,12 @@
 import bcrypt from 'bcryptjs';
 import { type Response, Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
-import { z } from 'zod';
 import type { Account } from '../../shared/api.ts';
+import { loginForm, passwordForm, signupForm } from '../../shared/forms.ts';
 import { endSession, startSession } from '../lib/auth.ts';
 import { currentUser, HttpError } from '../lib/http.ts';
 import { person } from '../lib/serialize.ts';
-import { invalid, parse, password, text } from '../lib/validate.ts';
+import { invalid, parse } from '../lib/validate.ts';
 import { User } from '../models/index.ts';
 
 const router = Router();
@@ -23,27 +23,6 @@ const limiter = rateLimit({
   handler: () => {
     throw new HttpError(429, 'Too many attempts. Try again in 15 minutes.');
   },
-});
-
-const signupForm = z.object({
-  username: text('Username', {
-    min: 4,
-    max: 12,
-    pattern: [/^[a-zA-Z0-9]+$/, 'Username can only have letters and numbers'],
-  }),
-  email: text('Email', {
-    max: 50,
-    pattern: [/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, 'Enter a full email address, like name@example.com'],
-  }).toLowerCase(),
-  password: password('Password'),
-});
-const loginForm = z.object({
-  username: z.string().trim().min(1),
-  password: z.string().min(1),
-});
-const passwordForm = z.object({
-  currentPassword: z.string().default(''),
-  newPassword: password('New password'),
 });
 
 export const account = (user: User): Account => ({

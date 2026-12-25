@@ -6,6 +6,8 @@ const SITE = 3191;
 
 export default defineConfig({
   testDir: 'e2e',
+  // Only the demo is served from a folder. See playwright.demo.config.ts.
+  testIgnore: 'pages.spec.ts',
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
   workers: 2,
