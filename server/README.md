@@ -31,12 +31,12 @@ npm run dev      # http://localhost:3100
 
 ## פקודות
 
-| פקודה | מה היא עושה |
-|---|---|
-| `npm run dev` | שרת עם טעינה מחדש |
-| `npm start` | שרת לייצור (עם `NODE_ENV=production`) |
-| `npm run migrate` | עדכון מבנה המסד |
-| `npm test` | בדיקות API. להרצה מול MySQL ריק: `TEST_DB_NAME` ופרטי החיבור |
+| פקודה             | מה היא עושה                                                  |
+| ----------------- | ------------------------------------------------------------ |
+| `npm run dev`     | שרת עם טעינה מחדש                                            |
+| `npm start`       | שרת לייצור (עם `NODE_ENV=production`)                        |
+| `npm run migrate` | עדכון מבנה המסד                                              |
+| `npm test`        | בדיקות API. להרצה מול MySQL ריק: `TEST_DB_NAME` ופרטי החיבור |
 
 ## מבנה
 
