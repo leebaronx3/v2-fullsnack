@@ -11,11 +11,20 @@ interface Props<K extends string> {
   path: string;
   names: readonly K[];
   other: { question: string; label: string; to: string };
+  /** Shown above the form. */
+  intro?: ReactNode;
   children: (field: ReturnType<typeof useForm<Record<K, string>>>['field']) => ReactNode;
 }
 
 /** The frame that signing in and creating an account share. */
-export default function AccountForm<K extends string>({ title, path, names, other, children }: Props<K>) {
+export default function AccountForm<K extends string>({
+  title,
+  path,
+  names,
+  other,
+  intro,
+  children,
+}: Props<K>) {
   const user = useUser();
   const [params] = useSearchParams();
   const initial = Object.fromEntries(names.map((n) => [n, ''])) as Record<K, string>;
@@ -27,6 +36,7 @@ export default function AccountForm<K extends string>({ title, path, names, othe
     <div className="page page-narrow">
       <title>{`${title} | Full Snack`}</title>
       <h1>{title}</h1>
+      {intro}
       <form className="panel" onSubmit={submit} noValidate>
         {children(field)}
         <button type="submit" className="button" disabled={busy}>

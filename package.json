@@ -18,7 +18,8 @@
     "test": "npm test --workspaces",
     "test:e2e": "playwright test",
     "lint": "biome check .",
-    "format": "biome check --write ."
+    "format": "biome check --write .",
+    "test:e2e:demo": "playwright test -c playwright.demo.config.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",

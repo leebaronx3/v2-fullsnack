@@ -11,23 +11,16 @@ import {
   type WhereOptions,
   where,
 } from 'sequelize';
-import { z } from 'zod';
 import type { Created, ProjectCard, Project as ProjectJson, ProjectPage } from '../../shared/api.ts';
+import { projectForm } from '../../shared/forms.ts';
+import { MAX_PICTURES, PAGE_SIZE } from '../../shared/rules.ts';
 import { requireUser } from '../lib/auth.ts';
 import { currentUser, HttpError, idParam } from '../lib/http.ts';
 import { notify } from '../lib/notify.ts';
 import { contains } from '../lib/query.ts';
 import { cards, loaded, myBuildOf, visibleIds } from '../lib/serialize.ts';
 import { accept, FILES_DIR, filesIn, removeStored, storedPath } from '../lib/uploads.ts';
-import {
-  invalid,
-  jsonList,
-  optionalInteger,
-  optionalText,
-  optionalUrl,
-  parse,
-  text,
-} from '../lib/validate.ts';
+import { invalid, parse } from '../lib/validate.ts';
 import {
   BuildStep,
   DifficultyLevel,
@@ -43,9 +36,6 @@ import {
 } from '../models/index.ts';
 
 const router = Router();
-const PAGE_SIZE = 12;
-const MAX_PICTURES = 10;
-const MAX_STEPS = 20;
 
 const idList = (value: unknown) =>
   String(value ?? '')
@@ -193,31 +183,6 @@ router.get('/:id/assets', async (req, res) => {
   res.download(path.join(FILES_DIR, file), `${name} assets${path.extname(file)}`, (err) => {
     if (err && !res.headersSent) res.status(404).json({ message: 'The assets file is missing' });
   });
-});
-
-const projectForm = z.object({
-  name: text('Name', { min: 2, max: 30 }),
-  description: optionalText('Description', 2000),
-  githubUrl: optionalUrl('GitHub link'),
-  levelId: optionalInteger('Level').refine((value) => value !== null, 'Level is required'),
-  estimatedHours: optionalInteger('Hours', 1000),
-  techIds: jsonList(z.int(), 'Pick technologies from the list')
-    .transform((ids) => [...new Set(ids)])
-    .refine((ids) => ids.length > 0, 'Pick at least one technology'),
-  steps: jsonList(
-    z.object({
-      id: z.int().nullish(),
-      title: z.string().trim().max(120, 'Each step can be up to 120 characters'),
-    }),
-    'The steps could not be read',
-  )
-    .transform((steps) => steps.filter((s) => s.title))
-    .refine((steps) => steps.length <= MAX_STEPS, `A project can have up to ${MAX_STEPS} steps`),
-  removePictures: jsonList(z.int(), 'The pictures could not be read'),
-  removeAssets: z
-    .string()
-    .optional()
-    .transform((value) => value === 'true'),
 });
 
 async function readForm(req: Request, currentPictures: ProjectPicture[] = []) {

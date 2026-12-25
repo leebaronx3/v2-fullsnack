@@ -17,7 +17,10 @@ test('signing up from a project leads back to it', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1, name: 'Plant Diary' })).toBeVisible();
 });
 
-test('a build from start to stamp, with a journal and a cheer', async ({ page, browser }) => {
+test('a build from start to stamp, with a journal and a cheer', { tag: '@server' }, async ({
+  page,
+  browser,
+}) => {
   const username = await signUp(page);
   await openProject(page, 'Recipe Scaler');
   await page.getByRole('button', { name: 'Start building' }).click();

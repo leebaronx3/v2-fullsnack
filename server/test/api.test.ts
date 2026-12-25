@@ -4,9 +4,9 @@ import fs from 'node:fs';
 import { after, before, test } from 'node:test';
 import request, { type Response } from 'supertest';
 import type { Notifications, Project, ProjectCard, Stamp } from '../../shared/api.ts';
+import { longestStreak } from '../../shared/rules.ts';
 import app from '../app.ts';
 import { draftToText, migrate } from '../lib/migrate.ts';
-import { longestStreak } from '../lib/stats.ts';
 import { FILES_DIR } from '../lib/uploads.ts';
 import { BuildCheer, db } from '../models/index.ts';
 

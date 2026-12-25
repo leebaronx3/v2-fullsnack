@@ -1,5 +1,4 @@
 import { type Request, type Response, Router } from 'express';
-import { z } from 'zod';
 import type {
   BuildPage,
   BuildSummary,
@@ -8,10 +7,11 @@ import type {
   ProjectBuilds,
   RecentBuild,
 } from '../../shared/api.ts';
+import { buildForm, updateForm } from '../../shared/forms.ts';
 import { currentUser, HttpError, idParam } from '../lib/http.ts';
 import { notify } from '../lib/notify.ts';
 import { cards, countBy, iso, isoOrNull, loaded, myBuildOf, person, withPerson } from '../lib/serialize.ts';
-import { invalid, optionalText, optionalUrl, parse, text } from '../lib/validate.ts';
+import { invalid, parse } from '../lib/validate.ts';
 import {
   Build,
   BuildCheer,
@@ -148,13 +148,6 @@ router.post('/:id/build', async (req, res: Response<MyBuild | null>) => {
   res.status(created ? 201 : 200).json(await myBuildOf(user.id, project.id));
 });
 
-const buildForm = z.object({
-  status: z.enum(['building', 'done']).default('building'),
-  repoUrl: optionalUrl('Code link'),
-  demoUrl: optionalUrl('Live link'),
-  note: optionalText('Note', 300),
-});
-
 // Finishing a build, or changing the links on one that is already finished.
 router.put('/:id/build', async (req, res: Response<MyBuild | null>) => {
   const { user, project, build } = await findMine(req);
@@ -187,8 +180,6 @@ router.delete('/:id/build', async (req, res) => {
   });
   res.status(204).end();
 });
-
-const updateForm = z.object({ text: text('Update', { max: 1000 }) });
 
 router.post('/:id/build/updates', async (req, res: Response<JournalUpdate>) => {
   const { build } = await findMine(req);
