@@ -2,7 +2,7 @@ const path = require('path');
 const router = require('express').Router();
 const { col, fn, literal, where, Op } = require('sequelize');
 const {
-    db, Project, ProjectPicture, ProjectStep, ProjectTech, Tech, DifficultyLevel, Like, Save, Build, BuildStep
+    db, Project, ProjectPicture, ProjectStep, ProjectTech, Tech, DifficultyLevel, Like, Save, BuildStep
 } = require('../models');
 const { HttpError, route, idParam } = require('../lib/http');
 const { requireUser } = require('../lib/auth');
@@ -11,6 +11,7 @@ const { FILES_DIR, accept, storedPath, removeStored } = require('../lib/uploads'
 const { cards } = require('../lib/serialize');
 const { notify } = require('../lib/notify');
 const { buildFor } = require('../lib/builds');
+const { contains } = require('../lib/query');
 
 const PAGE_SIZE = 12;
 const MAX_PICTURES = 10;
@@ -21,10 +22,7 @@ const idList = value => String(value || '').split(',').map(Number).filter(n => N
 async function filtersFrom(query) {
     const and = [];
     const search = typeof query.search === 'string' ? query.search.trim().slice(0, 100).toLowerCase() : '';
-    if (search) {
-        const contains = name => where(fn('instr', fn('lower', col(name)), search), Op.gt, 0);
-        and.push({ [Op.or]: [contains('projects.name'), contains('projects.description')] });
-    }
+    if (search) and.push({ [Op.or]: [contains('projects.name', search), contains('projects.description', search)] });
     const levels = idList(query.levels);
     if (levels.length) and.push({ difficulty_level_id: levels });
     if (query.assets === '1') and.push({ assets_src: { [Op.gt]: '' } });
@@ -102,6 +100,21 @@ router.get('/random', route(async (req, res) => {
 }));
 
 router.get('/:id', route(async (req, res) => res.json(await details(await findVisible(req), req.user))));
+
+// Projects that share the most technologies with this one.
+router.get('/:id/similar', route(async (req, res) => {
+    const project = await findVisible(req);
+    const techs = await ProjectTech.findAll({ where: { project_id: project.id }, raw: true });
+    const rows = await ProjectTech.findAll({
+        attributes: ['project_id', [fn('COUNT', col('tech_id')), 'shared']],
+        where: { tech_id: techs.map(t => t.tech_id), project_id: { [Op.ne]: project.id } },
+        group: ['project_id'], order: [[literal('shared'), 'DESC'], ['project_id', 'DESC']], limit: 20, raw: true
+    });
+    const visible = new Set((await Project.findAll({
+        attributes: ['id'], where: { id: rows.map(r => r.project_id), is_visible: 1 }, raw: true
+    })).map(p => p.id));
+    res.json(await cards(rows.map(r => r.project_id).filter(id => visible.has(id)).slice(0, 5), req.user));
+}));
 
 router.get('/:id/assets', route(async (req, res) => {
     const project = await findVisible(req);

@@ -29,6 +29,9 @@ app.use('/api/users', require('./routes/users'));
 app.use('/api/me', require('./routes/me'));
 app.use('/api/projects', require('./routes/projects'));
 app.use('/api/projects', require('./routes/builds'));
+app.use('/api/builds', require('./routes/cheers'));
+app.use('/api/combos', require('./routes/combos'));
+app.use('/api/search', require('./routes/search'));
 app.use('/api', require('./routes/forum'));
 
 app.use((req, res, next) => next(new HttpError(404, 'Not found')));

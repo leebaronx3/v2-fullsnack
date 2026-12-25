@@ -81,12 +81,35 @@ const PROJECTS = [
         user_id: users[user].id, project_id: projects[project].id, status: 'done', note,
         repo_url: `https://example.com/${USERS[user][0]}/${repo}`, started_at: hoursAgo(200), finished_at: hoursAgo(9 + project * 17)
     });
-    await done(2, 0, 'Used last-write-wins per item. Good enough for groceries.', 'grocery-list');
+    const finished = await done(2, 0, 'Used last-write-wins per item. Good enough for groceries.', 'grocery-list');
     await done(3, 2, 'Counting clicks in batches made redirects about as fast as with no counting.', 'tiny-links');
     await done(1, 4, 'My first TypeScript project.', 'chess-clock');
     const current = await m.Build.create({ user_id: users[0].id, project_id: projects[2].id, started_at: hoursAgo(40) });
     const steps = await m.ProjectStep.findAll({ where: { project_id: projects[2].id }, order: ['position'], limit: 2 });
     await m.BuildStep.bulkCreate(steps.map(s => ({ build_id: current.id, step_id: s.id })));
+    await m.BuildUpdate.bulkCreate([
+        { build_id: current.id, timestamp: hoursAgo(38), text: 'Started with one table and a unique index on the code. Redirects work!' },
+        { build_id: current.id, timestamp: hoursAgo(14), text: 'Moved click counting out of the redirect:\n```\nqueue.push(code);\nres.redirect(302, url);\n```\nThe redirect no longer waits for the database.' }
+    ]);
+    await m.BuildUpdate.create({ build_id: finished.id, timestamp: hoursAgo(60), text: 'Sync works between two phones. Offline is next.' });
+    await m.BuildCheer.bulkCreate([
+        ...[0, 1, 3].map(i => ({ build_id: finished.id, user_id: users[i].id })),
+        ...[2, 3].map(i => ({ build_id: current.id, user_id: users[i].id }))
+    ]);
+    // Some history, so the profile pages have something to show.
+    for (let day = 3; day < 120; day += 1 + (day * 7) % 5) {
+        await m.BuildUpdate.create({ build_id: [finished, current][day % 2].id, timestamp: hoursAgo(day * 24), text: 'Small steps today.' });
+    }
+
+    const combos = [
+        ['From zero to full stack', 'Start in the browser only, then add a server, then a database that has to be fast.', 0, [6, 4, 0, 2]],
+        ['Everything live', 'Three projects that push changes to more than one screen.', 3, [0, 9, 5]],
+        ['One quiet weekend', 'Small enough to finish before Sunday evening.', 2, [10, 4, 6, 1]]
+    ];
+    for (const [name, description, owner, items] of combos) {
+        const combo = await m.Combo.create({ name, description, user_id: users[owner].id });
+        await m.ComboItem.bulkCreate(items.map((i, position) => ({ combo_id: combo.id, project_id: projects[i].id, position })));
+    }
     await m.Save.bulkCreate([5, 8, 11].map(i => ({ user_id: users[0].id, project_id: projects[i].id })));
 
     const thread = await m.Thread.create({

@@ -1,5 +1,5 @@
 const router = require('express').Router();
-const { Gender, Occupation, Project, Build, BuildStep, ProjectStep, Save, Notification, NotificationType, User } = require('../models');
+const { Gender, Occupation, Project, Build, BuildStep, ProjectStep, Combo, ComboItem, Save, Notification, NotificationType, User } = require('../models');
 const { route } = require('../lib/http');
 const { requireUser } = require('../lib/auth');
 const { Validator } = require('../lib/validate');
@@ -35,6 +35,15 @@ router.put('/', accept([{ name: 'profileImg', maxCount: 1 }]), route(async (req,
     // The shared placeholder from version 1 stays.
     if (image && previous !== 'files/0userplaceholder.png') await removeStored(previous);
     res.json(account(req.user));
+}));
+
+// The combos to offer in "Add to combo", and whether each already holds the project.
+router.get('/combos', route(async (req, res) => {
+    const combos = await Combo.findAll({
+        where: { user_id: req.user.id }, order: [['timestamp', 'DESC']], include: [{ model: ComboItem, as: 'items' }]
+    });
+    const projectId = Number(req.query.project);
+    res.json(combos.map(c => ({ id: c.id, name: c.name, size: c.items.length, has: c.items.some(i => i.project_id === projectId) })));
 }));
 
 // Everything on the "My shelf" page.

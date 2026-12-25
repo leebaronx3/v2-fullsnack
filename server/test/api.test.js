@@ -12,6 +12,7 @@ const app = require('../app');
 const m = require('../models');
 const migrate = require('../lib/migrate');
 const { FILES_DIR } = require('../lib/uploads');
+const { longestStreak } = require('../lib/stats');
 
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
 const filesBefore = new Set(fs.readdirSync(FILES_DIR));
@@ -167,6 +168,75 @@ test('editing steps keeps the progress of people who are building', async () => 
     const after = await project(id, other);
     assert.deepEqual(after.steps.map(s => s.title), ['New first', 'Renamed']);
     assert.deepEqual(after.myBuild.doneSteps, [one.id]);
+});
+
+test('a journal makes a build public, and cheers count once', async () => {
+    const id = await createProject(owner);
+    const page = `/api/projects/${id}/builds/other1`;
+    await other.post(`/api/projects/${id}/build`).expect(201);
+    await request(app).get(page).expect(404);
+    const buildId = (await other.get(page).expect(200)).body.id;
+    await owner.put(`/api/builds/${buildId}/cheer`).expect(404);
+
+    const { body: update } = await other.post(`/api/projects/${id}/build/updates`).send({ text: 'Day one' }).expect(201);
+    await owner.post(`/api/projects/${id}/build/updates`).send({ text: 'Not my build' }).expect(404);
+    await other.put(`/api/builds/${buildId}/cheer`).expect(400);
+    await owner.put(`/api/builds/${buildId}/cheer`).expect(204);
+    await owner.put(`/api/builds/${buildId}/cheer`).expect(204);
+    const { body } = await owner.get(page).expect(200);
+    assert.deepEqual([body.cheers, body.cheered, body.mine, body.updates[0].text], [1, true, false, 'Day one']);
+    assert.equal((await request(app).get(`/api/projects/${id}/builds`)).body.inProgress.length, 1);
+    assert.ok((await other.get('/api/me/notifications')).body.items.some(n => n.type === 'cheer' && n.project.id === id));
+
+    await other.delete(`/api/projects/${id}/build/updates/${update.id}`).expect(204);
+    await request(app).get(page).expect(404);
+    await other.delete(`/api/projects/${id}/build`).expect(204);
+    assert.equal(await m.BuildCheer.count({ where: { build_id: buildId } }), 0);
+});
+
+test('combos keep their order and belong to one person', async () => {
+    const [a, b, c] = [await createProject(owner), await createProject(owner), await createProject(owner)];
+    await owner.post('/api/combos').send({ name: 'x' }).expect(400);
+    const { body: { id } } = await owner.post('/api/combos').send({ name: 'Starter pack' }).expect(201);
+    const listed = async agent => (await agent.get('/api/combos').expect(200)).body.some(x => x.id === id);
+    assert.deepEqual([await listed(owner), await listed(other)], [true, false], 'an empty combo is only listed for its owner');
+    for (const project of [a, b, c, a]) await owner.put(`/api/combos/${id}/projects/${project}`).expect(204);
+    const ids = async () => (await request(app).get(`/api/combos/${id}`).expect(200)).body.projects.map(p => p.id);
+    assert.deepEqual(await ids(), [a, b, c]);
+
+    await other.put(`/api/combos/${id}/projects/${a}`).expect(403);
+    await other.put(`/api/combos/${id}`).send({ name: 'Taken over', projectIds: [] }).expect(403);
+    await owner.put(`/api/combos/${id}`).send({ name: 'Renamed', projectIds: [c, a, 99999] }).expect(204);
+    assert.deepEqual(await ids(), [c, a]);
+    assert.equal((await owner.get(`/api/me/combos?project=${a}`)).body.find(x => x.id === id).has, true);
+    await owner.delete(`/api/projects/${c}`).expect(204);
+    assert.deepEqual(await ids(), [a], 'removed projects disappear from combos');
+    await owner.delete(`/api/combos/${id}`).expect(204);
+    await request(app).get(`/api/combos/${id}`).expect(404);
+});
+
+test('quick search and similar projects', async () => {
+    const a = await createProject(owner, { name: 'Zebra tracker', techIds: '[15,16,17]' });
+    const b = await createProject(owner, { name: 'Zebra feeder', techIds: '[16,17]' });
+    const { body } = await request(app).get('/api/search?q=ZEBRA').expect(200);
+    assert.deepEqual(body.projects.map(p => p.name), ['Zebra feeder', 'Zebra tracker']);
+    const people = (await request(app).get('/api/search?q=owner')).body.people;
+    assert.deepEqual(Object.keys(people[0]).sort(), ['avatar', 'id', 'username']);
+    assert.deepEqual((await request(app).get(`/api/projects/${a}/similar`).expect(200)).body.map(p => p.id), [b]);
+});
+
+test('stamps and activity follow what a person did', async () => {
+    const baker = await signup('baker1');
+    const stamps = async () => Object.fromEntries((await request(app).get('/api/users/baker1')).body.stamps.map(s => [s.id, s.earned]));
+    assert.ok(Object.values(await stamps()).every(earned => !earned));
+    const id = await createProject(owner, { levelId: 3 });
+    await baker.post(`/api/projects/${id}/build`);
+    await baker.put(`/api/projects/${id}/build`).send({ status: 'done', repoUrl: 'https://example.com/x' }).expect(200);
+    const after = await stamps();
+    assert.ok(after['first-bite'] && after['extra-hot'] && !after.regular);
+    const { activity } = (await request(app).get('/api/users/baker1')).body;
+    assert.equal(activity[new Date().toISOString().slice(0, 10)], 2);
+    assert.equal(longestStreak(['2026-03-01', '2026-02-27', '2026-02-28', '2026-03-05']), 3);
 });
 
 test('discussions: replies, notifications and who can delete', async () => {

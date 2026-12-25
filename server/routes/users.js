@@ -2,6 +2,7 @@ const router = require('express').Router();
 const { User, Occupation, Project, Build } = require('../models');
 const { HttpError, route } = require('../lib/http');
 const { cards } = require('../lib/serialize');
+const { statsFor } = require('../lib/stats');
 
 // Public profile. Email, birthdate and gender are private and never included.
 router.get('/:username', route(async (req, res) => {
@@ -9,7 +10,8 @@ router.get('/:username', route(async (req, res) => {
         where: { username: req.params.username, is_active: 1 }, include: [{ model: Occupation, as: 'occupation' }]
     });
     if (!user) throw new HttpError(404, 'There is no one here with that username');
-    const [projects, builds] = await Promise.all([
+    const [stats, projects, builds] = await Promise.all([
+        statsFor(user.id),
         Project.findAll({ attributes: ['id'], where: { user_id: user.id, is_visible: 1 }, order: [['timestamp', 'DESC']] }),
         Build.findAll({
             where: { user_id: user.id, status: 'done' }, order: [['finished_at', 'DESC']],
@@ -19,6 +21,7 @@ router.get('/:username', route(async (req, res) => {
     res.json({
         id: user.id, username: user.username, avatar: user.profile_img, bio: user.bio, githubUrl: user.github_url,
         occupation: user.occupation?.name || null,
+        ...stats,
         projects: await cards(projects.map(p => p.id), req.user),
         builds: builds.map(b => ({
             id: b.id, project: { id: b.project.id, name: b.project.name },

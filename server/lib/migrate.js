@@ -17,7 +17,8 @@ const NOTIFICATION_TYPES = [
     [3, 'commentOnProject', 'replied in a discussion on your project'],
     [4, 'commentOnThread', 'replied to your discussion'],
     [5, 'buildStarted', 'started building your project'],
-    [6, 'buildFinished', 'finished building your project']
+    [6, 'buildFinished', 'finished building your project'],
+    [7, 'cheer', 'cheered for your build']
 ];
 
 // Version 1 stored comments as draft-js JSON. Returns the plain text, or null if it isn't that format.
@@ -50,6 +51,7 @@ async function migrate() {
         session_version: { type: T.INTEGER, allowNull: false, defaultValue: 0 }
     });
     await addMissing('projects', { estimated_hours: { type: T.INTEGER } });
+    await addMissing('build_steps', { done_at: { type: T.DATE } });
 
     // SQLite does not enforce lengths, and changing a column there rebuilds the whole table.
     if (db.getDialect() === 'mysql') {

@@ -86,7 +86,33 @@ const Build = define('builds', {
 });
 const BuildStep = define('build_steps', {
     build_id: ref('builds', { primaryKey: true }),
-    step_id: ref('project_steps', { primaryKey: true })
+    step_id: ref('project_steps', { primaryKey: true }),
+    done_at: { type: T.DATE, defaultValue: T.NOW }
+});
+// A note in the public journal of a build.
+const BuildUpdate = define('build_updates', {
+    id: id(),
+    build_id: ref('builds'),
+    text: { type: T.STRING(1000), allowNull: false },
+    timestamp: { type: T.DATE, allowNull: false, defaultValue: T.NOW }
+});
+const BuildCheer = define('build_cheers', {
+    build_id: ref('builds', { primaryKey: true }),
+    user_id: ref('users', { primaryKey: true })
+});
+
+// A combo is a list of projects meant to be built in order.
+const Combo = define('combos', {
+    id: id(),
+    user_id: ref('users'),
+    name: { type: T.STRING(40), allowNull: false },
+    description: { type: T.STRING(300) },
+    timestamp: { type: T.DATE, allowNull: false, defaultValue: T.NOW }
+});
+const ComboItem = define('combo_items', {
+    combo_id: ref('combos', { primaryKey: true }),
+    project_id: ref('projects', { primaryKey: true }),
+    position: { type: T.INTEGER, allowNull: false }
 });
 
 const Thread = define('threads', {
@@ -127,6 +153,10 @@ Tech.belongsToMany(Project, { as: 'projects', through: ProjectTech, foreignKey: 
 Build.belongsTo(User, { as: 'user', foreignKey: 'user_id' });
 Build.belongsTo(Project, { as: 'project', foreignKey: 'project_id' });
 Build.hasMany(BuildStep, { as: 'doneSteps', foreignKey: 'build_id' });
+Build.hasMany(BuildUpdate, { as: 'updates', foreignKey: 'build_id' });
+
+Combo.belongsTo(User, { as: 'user', foreignKey: 'user_id' });
+Combo.hasMany(ComboItem, { as: 'items', foreignKey: 'combo_id' });
 
 Thread.belongsTo(User, { as: 'user', foreignKey: 'user_id' });
 Thread.belongsTo(Project, { as: 'project', foreignKey: 'project_id' });
@@ -140,5 +170,6 @@ Notification.belongsTo(Project, { as: 'project', foreignKey: 'project_id' });
 
 module.exports = {
     db, Gender, Occupation, DifficultyLevel, Tech, NotificationType, User, Project, ProjectPicture,
-    ProjectTech, ProjectStep, Like, Save, Build, BuildStep, Thread, Comment, Notification
+    ProjectTech, ProjectStep, Like, Save, Build, BuildStep,
+    BuildUpdate, BuildCheer, Combo, ComboItem, Thread, Comment, Notification
 };
