@@ -37,25 +37,25 @@ npm run dev      # http://localhost:3000
 
 משתמש הדמו הוא `noacodes` עם הסיסמה `snack1234`. אין להריץ `seed` על מסד של אתר פעיל.
 
-| פקודה               | מה היא עושה                                                         |
-| ------------------- | ------------------------------------------------------------------- |
-| `npm run lint`      | Biome: בדיקת קוד ועיצוב אחיד. `npm run format` גם מתקן              |
-| `npm run typecheck` | בדיקת טיפוסים בכל הפרויקט                                           |
-| `npm test`          | בדיקות ה-API והיחידה                                                |
-| `npm run test:e2e`  | בדיקות בדפדפן. לפני הפעם הראשונה: `npx playwright install chromium` |
-| `npm run test:e2e:demo` | אותן בדיקות מול הדמו |
-| `npm run build`     | גרסת ייצור של הלקוח, לתיקייה `client/dist`                          |
+| פקודה                   | מה היא עושה                                                         |
+| ----------------------- | ------------------------------------------------------------------- |
+| `npm run lint`          | Biome: בדיקת קוד ועיצוב אחיד. `npm run format` גם מתקן              |
+| `npm run typecheck`     | בדיקת טיפוסים בכל הפרויקט                                           |
+| `npm test`              | בדיקות ה-API והיחידה                                                |
+| `npm run test:e2e`      | בדיקות בדפדפן. לפני הפעם הראשונה: `npx playwright install chromium` |
+| `npm run test:e2e:demo` | אותן בדיקות מול הדמו                                                |
+| `npm run build`         | גרסת ייצור של הלקוח, לתיקייה `client/dist`                          |
 
 ## איך זה בנוי
 
-| תיקייה          | תוכן                                                                                              |
-| --------------- | ------------------------------------------------------------------------------------------------- |
-| `client`        | React 19, ‏TypeScript, ‏Vite, ‏React Router, ‏TanStack Query, ‏three.js                                |
-| `server`        | Express 5, ‏TypeScript, ‏Zod, ‏Sequelize, ‏SQLite או MySQL                                            |
-| `shared/api.ts` | הטיפוסים של ה-API. השרת נבדק מולם והלקוח נשען עליהם, ולכן שינוי ששובר צד אחד נתפס בבדיקת הטיפוסים |
-| `shared` | גם כללי הטפסים, החותמות ונתוני הדמו, שמשותפים לשרת ולדמו |
-| `client/src/demo` | ה-API של הדמו החי. רץ בדפדפן, כי GitHub Pages מגיש רק קבצים. לא נכנס ל-build הרגיל |
-| `e2e`           | בדיקות Playwright                                                                                 |
+| תיקייה            | תוכן                                                                                              |
+| ----------------- | ------------------------------------------------------------------------------------------------- |
+| `client`          | React 19, ‏TypeScript, ‏Vite, ‏React Router, ‏TanStack Query, ‏three.js                                |
+| `server`          | Express 5, ‏TypeScript, ‏Zod, ‏Sequelize, ‏SQLite או MySQL                                            |
+| `shared/api.ts`   | הטיפוסים של ה-API. השרת נבדק מולם והלקוח נשען עליהם, ולכן שינוי ששובר צד אחד נתפס בבדיקת הטיפוסים |
+| `shared`          | גם כללי הטפסים, החותמות ונתוני הדמו, שמשותפים לשרת ולדמו                                          |
+| `client/src/demo` | ה-API של הדמו החי. רץ בדפדפן, כי GitHub Pages מגיש רק קבצים. לא נכנס ל-build הרגיל                |
+| `e2e`             | בדיקות Playwright                                                                                 |
 
 - השרת מריץ TypeScript ישירות ב-Node, בלי שלב build.
 - three.js נטען בנפרד, רק בעמודים שיש בהם שקית בתלת-ממד.
