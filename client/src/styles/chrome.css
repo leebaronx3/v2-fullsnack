@@ -79,6 +79,7 @@
     border-radius: 21px;
     font-weight: 500;
     text-decoration: none;
+    white-space: nowrap;
 
     &:hover {
       background: color-mix(in oklab, var(--ink) 9%, transparent);
@@ -261,7 +262,7 @@ dialog {
   color: #fff;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1040px) {
   .top-nav {
     display: none;
   }
