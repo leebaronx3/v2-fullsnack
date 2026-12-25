@@ -1,0 +1,54 @@
+.flavour-yellow { --pack: #ffcf56; --print: #000a3a; --inside: #fff2cc; --food: #e5322d; }
+.flavour-red { --pack: #d92d20; --print: #ffffff; --inside: #ffcf56; --food: #7a2b00; }
+.flavour-blue { --pack: #1f4bff; --print: #ffffff; --inside: #bfebff; --food: #ff7a1a; }
+.flavour-green { --pack: #0b7a4b; --print: #ffffff; --inside: #d6f5a8; --food: #0b7a4b; }
+.flavour-pink { --pack: #ff9ec4; --print: #000a3a; --inside: #ffffff; --food: #d92d20; }
+.flavour-orange { --pack: #ff7a1a; --print: #000a3a; --inside: #ffe3a3; --food: #7a2b00; }
+.flavour-navy { --pack: #14235f; --print: #ffcf56; --inside: #ffcf56; --food: #000a3a; }
+
+/* A sealed bag: zigzag cut at both ends, then a crimped strip. */
+.pack {
+  --tooth: 10px; --seam: 18px;
+  container-type: inline-size;
+  aspect-ratio: 4 / 5;
+  color: var(--print);
+  background:
+    repeating-linear-gradient(90deg, rgb(0 10 58 / .2) 0 1.5px, transparent 1.5px 5px) top / 100% var(--seam) no-repeat,
+    repeating-linear-gradient(90deg, rgb(0 10 58 / .2) 0 1.5px, transparent 1.5px 5px) bottom / 100% var(--seam) no-repeat,
+    linear-gradient(90deg, rgb(0 10 58 / .16), transparent 7% 12%, rgb(255 255 255 / .28) 15%, transparent 21% 88%, rgb(0 10 58 / .18)),
+    var(--pack);
+  mask:
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--tooth) 51% repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) 51% repeat-x;
+}
+.pack-body { display: flex; flex-direction: column; gap: 4cqw; height: 100%; padding: calc(var(--seam) + 5cqw) 9cqw calc(var(--seam) + 4cqw); }
+.pack-name { font: 900 11.5cqw/1.04 var(--display); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.pack-window { flex: 1; min-height: 0; overflow: hidden; border-radius: 50% / 14%; background: var(--inside); color: var(--food); }
+.pack-window img, .pack-window svg { width: 100%; height: 100%; object-fit: cover; }
+.pack .level { font-size: 7cqw; font-weight: 600; }
+.pack-small { --tooth: 6px; --seam: 9px; }
+.pack-small .pack-name { font-size: 13.5cqw; -webkit-line-clamp: 2; }
+.pack-large { --tooth: 14px; --seam: 26px; }
+
+.level { display: inline-flex; align-items: center; gap: .45em; }
+.pips { display: inline-flex; gap: .2em; }
+.pips i { width: .72em; height: .72em; border: .12em solid currentColor; border-radius: 50%; }
+.pips .on { background: currentColor; }
+
+.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 2.5rem 0; overflow-x: clip; }
+/* The last shelf runs to the edge of the page even when it isn't full. */
+.shelf-item:last-child .shelf-edge { border-image: conic-gradient(var(--navy) 0 0) fill 0 / 0 / 0 100vw 0 0; }
+.shelf-item { display: flex; flex-direction: column; min-width: 0; }
+.shelf-link { display: block; padding: 0 1.4rem; text-decoration: none; }
+.shelf-link .pack { transform-origin: bottom; transition: transform .18s; }
+.shelf-link:hover .pack { transform: rotate(-1.5deg); }
+.shelf-edge { height: 34px; padding: 5px 1.4rem; background: var(--navy); }
+.price-tag { display: inline-block; padding: 0 .55rem; border-radius: 2px; background: var(--yellow); font-weight: 700; line-height: 24px; }
+.shelf-info { padding: .8rem 1.4rem 0; }
+.shelf-info > * + * { margin-top: .2rem; }
+
+@media (max-width: 560px) {
+  .shelf { grid-template-columns: 1fr 1fr; gap: 2rem 0; }
+  .shelf-link, .shelf-edge { padding-inline: .7rem; }
+  .shelf-info { padding: .6rem .7rem 0; font-size: 1rem; line-height: 1.4; }
+}
