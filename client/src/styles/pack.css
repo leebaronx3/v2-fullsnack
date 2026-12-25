@@ -1,54 +1,152 @@
-.flavour-yellow { --pack: #ffcf56; --print: #000a3a; --inside: #fff2cc; --food: #e5322d; }
-.flavour-red { --pack: #d92d20; --print: #ffffff; --inside: #ffcf56; --food: #7a2b00; }
-.flavour-blue { --pack: #1f4bff; --print: #ffffff; --inside: #bfebff; --food: #ff7a1a; }
-.flavour-green { --pack: #0b7a4b; --print: #ffffff; --inside: #d6f5a8; --food: #0b7a4b; }
-.flavour-pink { --pack: #ff9ec4; --print: #000a3a; --inside: #ffffff; --food: #d92d20; }
-.flavour-orange { --pack: #ff7a1a; --print: #000a3a; --inside: #ffe3a3; --food: #7a2b00; }
-.flavour-navy { --pack: #14235f; --print: #ffcf56; --inside: #ffcf56; --food: #000a3a; }
-
+a:has(> .pack) {
+  text-decoration: none;
+}
 /* A sealed bag: zigzag cut at both ends, then a crimped strip. */
 .pack {
-  --tooth: 10px; --seam: 18px;
+  --tooth: 5.6cqw;
+  --seam: 9cqw;
   container-type: inline-size;
-  aspect-ratio: 4 / 5;
+  display: flex;
+  flex-direction: column;
+  aspect-ratio: 25 / 32;
+  overflow: hidden;
   color: var(--print);
   background:
-    repeating-linear-gradient(90deg, rgb(0 10 58 / .2) 0 1.5px, transparent 1.5px 5px) top / 100% var(--seam) no-repeat,
-    repeating-linear-gradient(90deg, rgb(0 10 58 / .2) 0 1.5px, transparent 1.5px 5px) bottom / 100% var(--seam) no-repeat,
-    linear-gradient(90deg, rgb(0 10 58 / .16), transparent 7% 12%, rgb(255 255 255 / .28) 15%, transparent 21% 88%, rgb(0 10 58 / .18)),
+    linear-gradient(
+      90deg,
+      rgb(0 0 0 / 0.17),
+      transparent 8% 13%,
+      rgb(255 255 255 / 0.3) 17%,
+      transparent 24% 86%,
+      rgb(0 0 0 / 0.2)
+    ),
     var(--pack);
   mask:
-    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / var(--tooth) 51% repeat-x,
-    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / var(--tooth) 51% repeat-x;
+    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) top / 5.6% 51% repeat-x,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 5.6% 51% repeat-x;
+
+  &::before,
+  &::after {
+    content: "";
+    flex: none;
+    height: 9cqw;
+    background: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.15) 0 0.7cqw, transparent 0.7cqw 2cqw);
+  }
+  & > * {
+    margin-inline: 9.5cqw;
+  }
+  & .level {
+    padding: 3.5cqw 0 3cqw;
+    font-size: 6.4cqw;
+    font-weight: 600;
+  }
 }
-.pack-body { display: flex; flex-direction: column; gap: 4cqw; height: 100%; padding: calc(var(--seam) + 5cqw) 9cqw calc(var(--seam) + 4cqw); }
-.pack-name { font: 900 11.5cqw/1.04 var(--display); overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
-.pack-window { flex: 1; min-height: 0; overflow: hidden; border-radius: 50% / 14%; background: var(--inside); color: var(--food); }
-.pack-window img, .pack-window svg { width: 100%; height: 100%; object-fit: cover; }
-.pack .level { font-size: 7cqw; font-weight: 600; }
-.pack-small { --tooth: 6px; --seam: 9px; }
-.pack-small .pack-name { font-size: 13.5cqw; -webkit-line-clamp: 2; }
-.pack-large { --tooth: 14px; --seam: 26px; }
+.pack-name {
+  display: -webkit-box;
+  flex: none;
+  padding: 5cqw 0 4cqw;
+  overflow: hidden;
+  font: 900 13cqw / 0.98 var(--display);
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.pack-window {
+  flex: 1;
+  width: auto;
+  min-height: 0;
+  border-radius: 8cqw;
+  object-fit: cover;
+  background: var(--inside);
+}
+.level {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+}
+.pips {
+  display: inline-flex;
+  gap: 0.2em;
 
-.level { display: inline-flex; align-items: center; gap: .45em; }
-.pips { display: inline-flex; gap: .2em; }
-.pips i { width: .72em; height: .72em; border: .12em solid currentColor; border-radius: 50%; }
-.pips .on { background: currentColor; }
+  & i {
+    width: 0.72em;
+    height: 0.72em;
+    border: 0.12em solid currentColor;
+    border-radius: 50%;
+  }
+  & .on {
+    background: currentColor;
+  }
+}
 
-.shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 2.5rem 0; overflow-x: clip; }
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 2.5rem 0;
+  overflow-x: clip;
+}
 /* The last shelf runs to the edge of the page even when it isn't full. */
-.shelf-item:last-child .shelf-edge { border-image: conic-gradient(var(--navy) 0 0) fill 0 / 0 / 0 100vw 0 0; }
-.shelf-item { display: flex; flex-direction: column; min-width: 0; }
-.shelf-link { display: block; padding: 0 1.4rem; text-decoration: none; }
-.shelf-link .pack { transform-origin: bottom; transition: transform .18s; }
-.shelf-link:hover .pack { transform: rotate(-1.5deg); }
-.shelf-edge { height: 34px; padding: 5px 1.4rem; background: var(--navy); }
-.price-tag { display: inline-block; padding: 0 .55rem; border-radius: 2px; background: var(--yellow); font-weight: 700; line-height: 24px; }
-.shelf-info { padding: .8rem 1.4rem 0; }
-.shelf-info > * + * { margin-top: .2rem; }
+.shelf-item:last-child .shelf-edge {
+  border-image: conic-gradient(var(--shelf) 0 0) fill 0 / 0 / 0 100vw 0 0;
+}
+.shelf-item {
+  min-width: 0;
+}
+.shelf-link {
+  display: block;
+  padding: 0 1.4rem;
+  text-decoration: none;
 
+  & .pack {
+    transform-origin: bottom;
+    transition: transform 0.18s;
+  }
+  &:hover .pack {
+    transform: rotate(-2deg);
+  }
+}
+.shelf-edge {
+  height: 34px;
+  padding: 5px 1.4rem;
+  background: var(--shelf);
+}
+.price-tag {
+  display: inline-block;
+  padding: 0 0.6rem;
+  border-radius: 5px;
+  background: #ffcf3f;
+  color: #0b0f3b;
+  font-weight: 700;
+  line-height: 24px;
+}
+.shelf-info {
+  padding: 0.8rem 1.4rem 0;
+
+  & > * + * {
+    margin-top: 0.2rem;
+  }
+}
+.shelf-empty {
+  padding-bottom: 1.1rem;
+  border-bottom: 34px solid var(--shelf);
+}
 @media (max-width: 560px) {
-  .shelf { grid-template-columns: 1fr 1fr; gap: 2rem 0; }
-  .shelf-link, .shelf-edge { padding-inline: .7rem; }
-  .shelf-info { padding: .6rem .7rem 0; font-size: 1rem; line-height: 1.4; }
+  .shelf {
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem 0;
+  }
+  .shelf-link,
+  .shelf-edge {
+    padding-inline: 0.7rem;
+  }
+  .shelf-info {
+    padding: 0.6rem 0.7rem 0;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+}
+::view-transition-group(pack) {
+  z-index: 2;
+  animation-duration: 0.38s;
 }

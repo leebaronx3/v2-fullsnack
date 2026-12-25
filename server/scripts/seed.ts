@@ -1,4 +1,6 @@
 // Fills an empty local database with made-up people and projects to look around with.
+import '../config/env.ts';
+
 import bcrypt from 'bcryptjs';
 import { migrate } from '../lib/migrate.ts';
 import * as m from '../models/index.ts';
@@ -170,6 +172,16 @@ const PROJECTS: Seed[] = [
   ],
 ];
 
+const NOTES = [
+  'Wrote the test first for once. It failed for the right reason.',
+  'Spent an hour on a bug that was a missing await.',
+  'Renamed half the files. Everything is easier to find now.',
+  'Showed it to a friend, who pressed the one button I had not finished.',
+  'Deleted more code than I wrote. Good day.',
+  'Read about indexes, added one, and the slow page is not slow any more.',
+  'Empty states and error messages. Boring to build, nice to have.',
+];
+
 /** The demo data points at itself by position. This fails loudly when a position is wrong. */
 function at<T>(list: T[], index: number): T {
   const item = list[index];
@@ -284,7 +296,7 @@ async function seed() {
     await m.BuildUpdate.create({
       build_id: (day % 2 ? current : finished).id,
       timestamp: hoursAgo(day * 24),
-      text: 'Small steps today.',
+      text: at(NOTES, day % NOTES.length),
     });
   }
 

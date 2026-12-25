@@ -1,11 +1,14 @@
 import crypto from 'node:crypto';
+import { mkdirSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import type { Request, RequestHandler } from 'express';
 import multer from 'multer';
 import { HttpError } from './http.ts';
 
-export const FILES_DIR = path.join(import.meta.dirname, '..', 'public', 'files');
+/** Point UPLOADS_DIR at a disk that is kept between deployments. */
+export const FILES_DIR = process.env.UPLOADS_DIR || path.join(import.meta.dirname, '..', 'public', 'files');
+mkdirSync(FILES_DIR, { recursive: true });
 const MB = 1024 * 1024;
 
 // SVG is left out on purpose: it can carry scripts.

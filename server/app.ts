@@ -10,7 +10,7 @@ import { UniqueConstraintError } from 'sequelize';
 import type { ApiProblem } from '../shared/api.ts';
 import { loadUser } from './lib/auth.ts';
 import { HttpError } from './lib/http.ts';
-import { discardUploads } from './lib/uploads.ts';
+import { discardUploads, FILES_DIR } from './lib/uploads.ts';
 import auth from './routes/auth.ts';
 import builds from './routes/builds.ts';
 import cheers from './routes/cheers.ts';
@@ -31,6 +31,7 @@ app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(cors({ origin: origins, credentials: true }));
 if (process.env.NODE_ENV !== 'test') app.use(logger('dev'));
 
+app.use('/public/files', express.static(FILES_DIR, { maxAge: '7d' }));
 app.use('/public', express.static(path.join(import.meta.dirname, 'public'), { maxAge: '7d' }));
 
 app.use('/api', express.json({ limit: '100kb' }), cookieParser(), loadUser);

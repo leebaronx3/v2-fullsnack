@@ -1,0 +1,5 @@
+{
+  "extends": "./server/tsconfig.json",
+  "include": ["e2e", "playwright.config.ts"],
+  "compilerOptions": { "module": "esnext", "moduleResolution": "bundler", "lib": ["es2024", "dom"] }
+}

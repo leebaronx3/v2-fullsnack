@@ -1,3 +1,5 @@
+import './config/env.ts';
+
 import app from './app.ts';
 import { migrate } from './lib/migrate.ts';
 import { db } from './models/index.ts';
